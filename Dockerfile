@@ -16,23 +16,28 @@ RUN apt update && apt install -y \
     unzip \
     && rm -rf /var/lib/apt/lists/*
 
-# Télécharger WordPress
+# WordPress
 RUN wget https://wordpress.org/latest.zip \
     && unzip latest.zip \
     && mv wordpress /var/www/html/ \
     && rm latest.zip
 
-# Télécharger phpMyAdmin
+# phpMyAdmin
 RUN wget https://www.phpmyadmin.net/downloads/phpMyAdmin-latest-all-languages.zip \
     && unzip phpMyAdmin-latest-all-languages.zip \
     && mv phpMyAdmin-*-all-languages /var/www/html/phpmyadmin \
     && rm phpMyAdmin-latest-all-languages.zip
 
+# Copier les pages locales
+COPY index.html /var/www/html/index.html
+COPY index.php /var/www/html/index.php
+
+# Droits Apache
 RUN chown -R www-data:www-data /var/www/html
 
+# Entrypoint
 COPY entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
 
 EXPOSE 80
-
 CMD ["/entrypoint.sh"]
